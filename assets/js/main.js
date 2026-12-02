@@ -58,6 +58,8 @@ const ACTIVE = { yaris: 'takvim', surucu: 'puan', takim: 'puan', pist: 'pistler'
 
 const app = { ctx: null, token: 0 };
 const label = (n) => L(n.tr, n.en);
+// Menüde olmayan bölümlerin sayaçtaki adları
+const SECTION = { yaris: 'Yarış sayfaları', surucu: 'Pilot sayfaları', takim: 'Takım sayfaları', pist: 'Pist sayfaları', profil: 'Profil' };
 
 function shell() {
   const root = document.getElementById('app');
@@ -121,7 +123,7 @@ async function route() {
     sessionStorage.removeItem('pd:keepScroll');
     const title = root.querySelector('h1')?.textContent;
     document.title = title && key !== 'pit' ? `${title} · Pit Duvarı` : 'Pit Duvarı · F1 takip merkezi';
-    countView(VIEWS[key] ? key : 'pit', VIEWS[key] ? params : []);
+    { const k = VIEWS[key] ? key : 'pit'; countView(k, VIEWS[key] ? params : [], SECTION[k] || NAV.find((n) => n.key === k)?.tr || k); }
   } catch (e) {
     console.error(e);
     if (my !== app.token) return;

@@ -12,11 +12,13 @@ function flush() {
   return true;
 }
 
-export function countView(key, params = []) {
-  const path = location.pathname + '#' + [key, ...params].join('/');
-  if (path === last) return; // aynı sayfanın yeniden çizimi (ör. spoiler açma) sayılmaz
-  last = path;
-  queue.push({ path, title: document.title });
+// Panelde sayfa sayısı şişmesin diye her görüntüleme bölümüne göre sayılır:
+// #yaris/2026/22/hikaye -> /pit-duvari/#yaris. Başlık da bölümün adıdır.
+export function countView(key, params = [], title = key) {
+  const full = [key, ...params].join('/');
+  if (full === last) return; // aynı sayfanın yeniden çizimi (ör. spoiler açma) sayılmaz
+  last = full;
+  queue.push({ path: location.pathname + '#' + key, title: title + ' · Pit Duvarı' });
   if (flush() || timer) return;
   // count.js async yükleniyor; hazır olana kadar bekle (engelleyici varsa 30 sn sonra vazgeç)
   let tries = 0;
